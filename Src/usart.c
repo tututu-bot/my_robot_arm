@@ -29,6 +29,7 @@
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart1;
+QueueHandle_t uartCmdQueue = NULL;
 
 /* USART1 init function */
 
@@ -145,7 +146,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
         strncpy(item.args, p, sizeof(item.args) - 1U);
         BaseType_t woken = pdFALSE;
         //任务数据入队列
-        xQueueSendToBackFromISR(g_cmdItemQueue, &item, &woken);
+        xQueueSendToBackFromISR(uartCmdQueue, &item, &woken);
         portYIELD_FROM_ISR(woken);
       }
     }

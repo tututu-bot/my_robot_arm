@@ -1,12 +1,10 @@
 #include "MotorCmd.h"
 #include "StepMotor.h"
-#include "usart.h"
 #include "cmsis_os.h"
 #include <cstdio>
 #include <cstring>
 
 extern StepMotor motors[MOTOR_MAX_NUM];
-QueueHandle_t g_cmdItemQueue = NULL;
 
 static int cmd_read(MotorCmdItem *item);
 static int cmd_movePosAngle(MotorCmdItem *item);
@@ -88,7 +86,7 @@ void MotorCmdTask(void const *argument){
     MotorCmdItem item;
     for (;;){
         //先赋值 -> 如果无指令，线程阻塞
-        if (xQueueReceive(g_cmdItemQueue, &item, portMAX_DELAY) != pdPASS) { continue; }
+        if (xQueueReceive(uartCmdQueue, &item, portMAX_DELAY) != pdPASS) { continue; }
         //解析消息 -> 查表 -> 执行指令
         bool found = false;
         for (int i = 0; motor_cmd_table[i].name != NULL; i++){

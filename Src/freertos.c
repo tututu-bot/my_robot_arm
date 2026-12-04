@@ -98,7 +98,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  g_cmdItemQueue = xQueueCreate(CMD_QUEUE_LEN, sizeof(MotorCmdItem));
+  uartCmdQueue = xQueueCreate(CMD_QUEUE_LEN, sizeof(MotorCmdItem));
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
