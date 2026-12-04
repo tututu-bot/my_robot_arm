@@ -31,15 +31,21 @@ extern "C" {
 /* USER CODE BEGIN Includes */
 
 /* USER CODE END Includes */
-
+#define RX_BUFFER_SIZE1   100U
+typedef struct{
+  uint8_t rx_byte;                        /* 临时收 1 字节 */
+  char    rx_buffer[RX_BUFFER_SIZE1];     /* 一整行 */
+  uint8_t rx_index;                       /* 缓冲区索引 */
+  uint8_t parse_flag;                     /* 一行收完置 1 */
+} UART1_t;
 extern UART_HandleTypeDef huart1;
+extern UART1_t uart1;
 
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */
 
 void MX_USART1_UART_Init(void);
-
 /* USER CODE BEGIN Prototypes */
 
 /* USER CODE END Prototypes */

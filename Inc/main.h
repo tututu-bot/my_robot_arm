@@ -42,7 +42,8 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
-
+#define CW    0U
+#define CCW   1U
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/

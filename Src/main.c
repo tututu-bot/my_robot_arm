@@ -26,8 +26,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
 #include <stdio.h>
+#include "CppMain.h"
 #include "Step_Motor.h"
 /* USER CODE END Includes */
 
@@ -112,20 +112,14 @@ int main(void)
   {
     Error_Handler();
   }
-  Motor motor_35;
-  Motor_Init(&motor_35, 1U);
-  HAL_Delay(500);
-  EnableMotor(&motor_35);
-  HAL_Delay(50);
-  moveAngle(&motor_35, 0, 90.0f);
-  HAL_Delay(1500);
-  Motor motor_42;
-  Motor_Init(&motor_42, 2U);
-  HAL_Delay(500);
-  EnableMotor(&motor_42);
-  HAL_Delay(50);
-  moveAngle(&motor_42, 0, 90.0f);
-  HAL_Delay(1500);
+  CppMain();
+  // Motor motor35;
+  // Motor_Init(&motor35, 1U);
+  // enableMotor(&motor35);
+  // HAL_Delay(200);
+  // float angle = readCurrentAngle(&motor35);
+  // HAL_Delay(200);
+  // printf("angle: %f\r\n",angle);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -133,10 +127,16 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-    readCurrentAngle(&motor_42);
-    HAL_Delay(500);
-    /* USER CODE BEGIN 3 */
+    /*=======test_can通信========*/
+    // moveToAngle(&motor35,CW,90);
+    // HAL_Delay(1000);
+    // moveToAngle(&motor35,CCW,90);
+    // HAL_Delay(1000);
 
+    /* USER CODE BEGIN 3 */
+    /*=========test_Uart==========*/
+    // MotorCmd_Handle();
+    // UART_Input_Handle();
   }
   /* USER CODE END 3 */
 }
@@ -149,6 +149,13 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+
+  /* ★★★ 强制恢复默认时钟状态：切回 HSI、关闭 PLL ★★★ */
+  // RCC->CFGR &= ~RCC_CFGR_SW;                      /* SW = HSI */
+  // while ((RCC->CFGR & RCC_CFGR_SWS) != 0U) { }    /* 等切换完成 */
+  //
+  // RCC->CR &= ~RCC_CR_PLLON;                       /* 关 PLL */
+  // while ((RCC->CR & RCC_CR_PLLRDY) != 0U) { }     /* 等 PLL 停止 */
 
   /** Configure the main internal regulator output voltage
   */

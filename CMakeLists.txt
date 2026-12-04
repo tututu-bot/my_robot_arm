@@ -32,7 +32,16 @@ message("Build type: " ${CMAKE_BUILD_TYPE})
 enable_language(C ASM)
 
 # Create an executable object type
-add_executable(${CMAKE_PROJECT_NAME})
+add_executable(${CMAKE_PROJECT_NAME}
+        System/MotorCmd.cpp
+        System/MotorCmd.h
+        System/TrajectoryPlan.c
+        System/TrajectoryPlan.h
+        System/TrajectoryPlanning.cpp
+        System/TrajectoryPlanning.h
+        System/CppMain.cpp
+        System/CppMain.h
+)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -47,7 +56,9 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # CONFIGURE_DEPENDS 让 ninja 每次构建时重新扫描目录
 file(GLOB USER_SOURCES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/System/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/System/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/HardWare/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/HardWare/*.cpp
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
