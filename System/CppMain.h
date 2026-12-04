@@ -11,7 +11,7 @@ extern "C" {
 
 #include "main.h"
 
-void CppMain(void);
+void CppMain(void const *argument);
 
 #ifdef __cplusplus
 }

@@ -2,6 +2,8 @@
 #include <cstdio>
 #include "main.h"
 #include "MotorCmd.h"
+#include "StepMotor.h"
+#include "cmsis_os.h"
 
 StepMotor motors[MOTOR_MAX_NUM] = {
     StepMotor(1U, 1.0f),
@@ -12,14 +14,14 @@ StepMotor motors[MOTOR_MAX_NUM] = {
     StepMotor(6U, 50.0f),
 };
 
-void CppMain(void){
+void CppMain(void const *argument){
+    (void)argument;
+
     for (uint8_t i = 0U; i < MOTOR_MAX_NUM; i++){
         motors[i].motorEnable();
     }
-    HAL_Delay(200);
+    osDelay(200);
     printf("READY\r\n");
 
-    while (1){
-        MotorCmdHandler();
-    }
+    for (;;) { osDelay(1000); }     /* 常驻空转，串口命令由 MotorCmdTask 处理 */
 }

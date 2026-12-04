@@ -1,0 +1,7 @@
+/Users/louzha/office/STM32/zero_arm/build/Debug/CMakeFiles/zero_arm.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/CMakeFiles/edit_cache.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/CMakeFiles/rebuild_cache.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/cmake/stm32cubemx/CMakeFiles/STM32_Drivers.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/cmake/stm32cubemx/CMakeFiles/FreeRTOS.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/cmake/stm32cubemx/CMakeFiles/edit_cache.dir
+/Users/louzha/office/STM32/zero_arm/build/Debug/cmake/stm32cubemx/CMakeFiles/rebuild_cache.dir

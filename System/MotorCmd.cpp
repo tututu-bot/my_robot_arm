@@ -1,7 +1,12 @@
 #include "MotorCmd.h"
+#include "StepMotor.h"
 #include "usart.h"
+#include "cmsis_os.h"
 #include <cstdio>
 #include <cstring>
+
+extern StepMotor motors[MOTOR_MAX_NUM];
+QueueHandle_t g_cmdItemQueue = NULL;
 
 static int cmd_read(MotorCmdItem *item);
 static int cmd_movePosAngle(MotorCmdItem *item);
@@ -23,12 +28,6 @@ static StepMotor *findMotor(int addr){
         if ((int)motors[i].getAddr() == addr) { return &motors[i]; }
     }
     return nullptr;
-}
-
-/* ---------- 非阻塞读一个字节 ---------- */
-static int MotorCmd_ReadChar(void){
-    if ((huart1.Instance->SR & USART_SR_RXNE) == 0U) { return -1; }
-    return (int)(huart1.Instance->DR & 0xFFU);
 }
 
 /* ---------- read <addr> ---------- */
@@ -83,37 +82,22 @@ static int cmd_movePosAngles(MotorCmdItem *item){
     return 0;
 }
 
-void MotorCmdHandler(void){
-    static char     s_line[64];
-    static uint16_t s_len = 0U;
-
-    int c = MotorCmd_ReadChar();
-    if (c < 0) { return; }
-
-    if (c != '\r' && c != '\n'){
-        if (s_len < (uint16_t)(sizeof(s_line) - 1U)) { s_line[s_len++] = (char)c; }
-        return;
-    }
-
-    if (s_len == 0U) { return; }
-
-    s_line[s_len] = '\0';
-    s_len = 0U;
+void MotorCmdTask(void const *argument){
+    (void)argument;
 
     MotorCmdItem item;
-    memset(&item, 0, sizeof(item));
-
-    if (sscanf(s_line, "%19s", item.name) != 1) { return; }
-
-    const char *p = s_line + strlen(item.name);
-    while (*p == ' ') { p++; }
-    strncpy(item.args, p, sizeof(item.args) - 1U);
-
-    for (int i = 0; motor_cmd_table[i].name != NULL; i++){
-        if (strcmp(item.name, motor_cmd_table[i].name) == 0){
-            (void)motor_cmd_table[i].handler(&item);
-            return;
+    for (;;){
+        //先赋值 -> 如果无指令，线程阻塞
+        if (xQueueReceive(g_cmdItemQueue, &item, portMAX_DELAY) != pdPASS) { continue; }
+        //解析消息 -> 查表 -> 执行指令
+        bool found = false;
+        for (int i = 0; motor_cmd_table[i].name != NULL; i++){
+            if (strcmp(item.name, motor_cmd_table[i].name) == 0){
+                (void)motor_cmd_table[i].handler(&item);
+                found = true;
+                break;
+            }
         }
+        if (!found) { printf("ERR: unknown \"%s\"\r\n", item.name); }
     }
-    printf("ERR: unknown \"%s\"\r\n", item.name);
 }

@@ -20,7 +20,12 @@
 /* Includes ------------------------------------------------------------------*/
 #include "usart.h"
 /* USER CODE BEGIN 0 */
-
+#include <stdio.h>
+#include <string.h>
+#include "FreeRTOS.h"
+#include "queue.h"
+#include "task.h"
+#include "MotorCmd.h"
 /* USER CODE END 0 */
 
 UART_HandleTypeDef huart1;
@@ -79,6 +84,9 @@ void HAL_UART_MspInit(UART_HandleTypeDef* uartHandle)
     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
+    /* USART1 interrupt Init */
+    HAL_NVIC_SetPriority(USART1_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(USART1_IRQn);
   /* USER CODE BEGIN USART1_MspInit 1 */
 
   /* USER CODE END USART1_MspInit 1 */
@@ -102,6 +110,8 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
     */
     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_9|GPIO_PIN_10);
 
+    /* USART1 interrupt Deinit */
+    HAL_NVIC_DisableIRQ(USART1_IRQn);
   /* USER CODE BEGIN USART1_MspDeInit 1 */
 
   /* USER CODE END USART1_MspDeInit 1 */
@@ -109,5 +119,43 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 }
 
 /* USER CODE BEGIN 1 */
+static uint8_t s_rxByte;
+static char s_lineBuf[CMD_LINE_MAX];
+static uint16_t s_lineLen = 0U;
 
+/* 中断接收 */
+void UART1_StartIT(void){
+  s_lineLen = 0U;
+  memset(s_lineBuf, 0, sizeof(s_lineBuf));
+  HAL_UART_Receive_IT(&huart1, &s_rxByte, 1U);
+}
+
+/* 接收完成回调 */
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart){
+  if (huart->Instance != USART1) { return; }
+  if (s_rxByte == '\n'){
+    if (s_lineLen > 0U && s_lineBuf[s_lineLen - 1U] == '\r'){s_lineLen--;}
+    s_lineBuf[s_lineLen] = '\0';
+    if (s_lineLen > 0U){
+      MotorCmdItem item;
+      memset(&item, 0, sizeof(item));
+      if (sscanf(s_lineBuf, "%19s", item.name) == 1){
+        const char *p = s_lineBuf + strlen(item.name);
+        while (*p == ' ') { p++; }
+        strncpy(item.args, p, sizeof(item.args) - 1U);
+        BaseType_t woken = pdFALSE;
+        //任务数据入队列
+        xQueueSendToBackFromISR(g_cmdItemQueue, &item, &woken);
+        portYIELD_FROM_ISR(woken);
+      }
+    }
+    s_lineLen = 0U;
+    memset(s_lineBuf, 0, sizeof(s_lineBuf));
+  }else if (s_rxByte != '\r'){
+    if (s_lineLen < (sizeof(s_lineBuf) - 1U)){
+      s_lineBuf[s_lineLen++] = (char)s_rxByte;
+    }
+  }
+  HAL_UART_Receive_IT(&huart1, &s_rxByte, 1U);
+}
 /* USER CODE END 1 */

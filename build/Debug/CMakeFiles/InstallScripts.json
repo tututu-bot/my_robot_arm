@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"/Users/louzha/office/STM32/zero_arm/build/Debug/cmake_install.cmake",
+		"/Users/louzha/office/STM32/zero_arm/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

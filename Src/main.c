@@ -19,6 +19,7 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
+#include "cmsis_os.h"
 #include "can.h"
 #include "dma.h"
 #include "usart.h"
@@ -27,8 +28,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <stdio.h>
-#include "CppMain.h"
-#include "Step_Motor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,28 +48,20 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-#define MOTOR_ADDR        1U        /* 驱动器 ID_Addr */
 #define PULSES_PER_REV    3200U     /* 16 细分 → 一圈 3200 脉冲 */
-#define READ_TIMEOUT_MS   100U
 
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
+void MX_FREERTOS_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
-#include <stdio.h>
-#include <stdbool.h>
+/* USER CODE BEGIN 0 */
 
-/* printf 重定向：syscalls.c 的 _write 会调用它 */
-int __io_putchar(int ch)
-{
-  HAL_UART_Transmit(&huart1, (uint8_t *)&ch, 1, 100);
-  return ch;
-}
 /* USER CODE END 0 */
 
 /**
@@ -112,31 +103,24 @@ int main(void)
   {
     Error_Handler();
   }
-  CppMain();
-  // Motor motor35;
-  // Motor_Init(&motor35, 1U);
-  // enableMotor(&motor35);
-  // HAL_Delay(200);
-  // float angle = readCurrentAngle(&motor35);
-  // HAL_Delay(200);
-  // printf("angle: %f\r\n",angle);
+  UART1_StartIT();
   /* USER CODE END 2 */
+
+  /* Call init function for freertos objects (in cmsis_os2.c) */
+  MX_FREERTOS_Init();
+
+  /* Start scheduler */
+  osKernelStart();
+
+  /* We should never get here as control is now taken by the scheduler */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
     /* USER CODE END WHILE */
-    /*=======test_can通信========*/
-    // moveToAngle(&motor35,CW,90);
-    // HAL_Delay(1000);
-    // moveToAngle(&motor35,CCW,90);
-    // HAL_Delay(1000);
 
     /* USER CODE BEGIN 3 */
-    /*=========test_Uart==========*/
-    // MotorCmd_Handle();
-    // UART_Input_Handle();
   }
   /* USER CODE END 3 */
 }
@@ -149,13 +133,6 @@ void SystemClock_Config(void)
 {
   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
-
-  /* ★★★ 强制恢复默认时钟状态：切回 HSI、关闭 PLL ★★★ */
-  // RCC->CFGR &= ~RCC_CFGR_SW;                      /* SW = HSI */
-  // while ((RCC->CFGR & RCC_CFGR_SWS) != 0U) { }    /* 等切换完成 */
-  //
-  // RCC->CR &= ~RCC_CR_PLLON;                       /* 关 PLL */
-  // while ((RCC->CR & RCC_CR_PLLRDY) != 0U) { }     /* 等 PLL 停止 */
 
   /** Configure the main internal regulator output voltage
   */
